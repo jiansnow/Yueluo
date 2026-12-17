@@ -52,7 +52,7 @@
     "pack": "npm run build && electron-builder --dir --mac --arm64 && backend/.venv/bin/python scripts/bundle.py",
     "dist": "npm run pack && bash scripts/dmg.sh",
     "pack:win": "npm run build && electron-builder --dir --win --x64 && backend\\.venv\\Scripts\\python.exe scripts\\bundle-win.py",
-    "dist:win": "npm run pack:win && electron-builder --win nsis --x64 --prepackaged release/win-unpacked",
+    "dist:win": "npm run pack:win && electron-builder --win nsis --x64 --prepackaged release/win-unpacked --publish never",
     "test": "node tests/layout.cjs && node tests/wheel.cjs && node tests/marks.cjs && node scripts/test-backend.mjs",
     "icons": "node scripts/icons.mjs"
   },
