@@ -1,0 +1,133 @@
+{
+  "name": "yueluo",
+  "productName": "阅络 · 结构化阅读",
+  "version": "1.0.0",
+  "description": "离线 PDF 精读、原文定位和卡片导图",
+  "keywords": [
+    "pdf",
+    "mindmap",
+    "offline",
+    "ocr",
+    "research",
+    "reading"
+  ],
+  "private": true,
+  "main": "dist-electron/main.js",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Lü Zhe"
+  },
+  "dependencies": {
+    "konva": "^9.3.18",
+    "pdfjs-dist": "^4.9.155",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-konva": "^18.2.10",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "@vitejs/plugin-react": "^4.7.0",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@types/node": "^22.20.8",
+    "@napi-rs/canvas": "0.1.100"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true,
+    "esbuild@0.25.12": true
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build:renderer": "vite build --config frontend/vite.config.ts",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "build": "npm run build:renderer && npm run build:electron",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.electron.json --noEmit",
+    "start": "npm run build && electron .",
+    "electron": "electron .",
+    "setup:backend": "node scripts/setup-backend.mjs",
+    "pack": "npm run build && electron-builder --dir --mac --arm64 && backend/.venv/bin/python scripts/bundle.py",
+    "dist": "npm run pack && bash scripts/dmg.sh",
+    "pack:win": "npm run build && electron-builder --dir --win --x64 && backend\\.venv\\Scripts\\python.exe scripts\\bundle-win.py",
+    "dist:win": "npm run pack:win && electron-builder --win nsis --x64 --prepackaged release/win-unpacked",
+    "test": "node tests/layout.cjs && node tests/wheel.cjs && node tests/marks.cjs && node scripts/test-backend.mjs",
+    "icons": "node scripts/icons.mjs"
+  },
+  "build": {
+    "appId": "app.yueluo.reader",
+    "productName": "阅络 · 结构化阅读",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "backend",
+        "to": "backend",
+        "filter": [
+          "**/*.py",
+          "**/*.sql",
+          "!**/.venv/**",
+          "!**/plugins/**",
+          "!**/__pycache__/**"
+        ]
+      },
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "THIRD_PARTY.md",
+        "to": "THIRD_PARTY.md"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dir"
+      ],
+      "icon": "build/icon.icns",
+      "minimumSystemVersion": "13.0",
+      "identity": null
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Yueluo-${version}-win-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "阅络 · 结构化阅读"
+    },
+    "npmRebuild": false,
+    "electronDist": "node_modules/electron/dist",
+    "protocols": [
+      {
+        "name": "Yueluo",
+        "schemes": [
+          "yueluo"
+        ]
+      }
+    ],
+    "asar": true
+  }
+}

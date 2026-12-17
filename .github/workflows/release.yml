@@ -1,0 +1,61 @@
+name: Build and check Yueluo
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            target: macOS-arm64
+            command: dist
+          - runner: windows-2022
+            target: Windows-x64
+            command: dist:win
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - uses: astral-sh/setup-uv@v7
+      - run: npm ci
+      - run: npm run setup:backend
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run ${{ matrix.command }}
+      - run: node scripts/verify-package.mjs
+      - name: Verify macOS image
+        if: runner.os == 'macOS'
+        run: cd release && shasum -a 256 -c *.dmg.sha256
+      - name: Check Windows installer and record its checksum
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem release/Yueluo-*.exe)
+          if ($files.Count -ne 1) { throw "Expected one installer" }
+          $file = $files[0]
+          $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLower()
+          Set-Content -LiteralPath ($file.FullName + '.sha256') -Value "$hash  $($file.Name)" -Encoding ascii
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Yueluo-${{ matrix.target }}
+          if-no-files-found: error
+          path: |
+            release/*.dmg
+            release/*.dmg.sha256
+            release/*.exe
+            release/*.exe.sha256
+            release/*.exe.blockmap

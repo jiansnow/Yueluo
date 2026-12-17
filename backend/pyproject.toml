@@ -1,0 +1,33 @@
+[project]
+name = "yueluo-backend"
+version = "1.0.0"
+description = "Yueluo（阅络 · 结构化阅读）本地 FastAPI Sidecar：阅读库、文档导入、离线 OCR 与 .smap 包"
+requires-python = ">=3.10"
+dependencies = [
+  # 全部为宽松协议（MIT / Apache-2.0 / BSD / HPND）；严禁引入任何 AGPLv3 原件
+  "fastapi>=0.115",
+  "uvicorn>=0.32",
+  # WebSocket 端点（/api/ws）需要 uvicorn 的 ws 实现；不装会静默 404
+  "websockets>=13",
+  "python-multipart>=0.0.12",
+  "pypdf>=5.1",
+  "pypdfium2>=4.30",
+  "cryptography>=43",
+  "pillow>=11.0",
+  "pywin32==311; sys_platform == 'win32'",
+  "rapidocr-onnxruntime==1.4.4; sys_platform == 'win32'",
+  # macOS 进程内 Vision（局部 OCR 60ms 级）
+  "pyobjc-framework-Vision>=10; sys_platform == 'darwin'",
+  "pyobjc-framework-Quartz>=10; sys_platform == 'darwin'",
+]
+
+[project.optional-dependencies]
+# Step 2 起才会用到（Tier 2 跨平台兜底）；单独装，避免 M1 安装包体过大
+ocr = ["rapidocr-onnxruntime>=1.4"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.uv]
+package = false

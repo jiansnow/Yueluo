@@ -1,0 +1,25 @@
+# Windows x64 离线后端依赖（含 RapidOCR ONNX 离线文字识别，Apache-2.0）
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+cffi==2.1.1
+click==8.5.1
+cryptography==51.0.1
+fastapi==0.168.0
+h11==0.16.0
+idna==3.22
+opentelemetry-api==1.46.1
+pillow==13.0.0
+pycparser==3.12
+pydantic==2.14.4
+pydantic_core==2.50.5
+pypdf==7.3.1
+pypdfium2==5.15.2
+python-multipart==0.0.34
+rapidocr-onnxruntime==1.4.4
+pywin32==311
+starlette==1.10.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+uvicorn==0.56.0
+websockets==17.4

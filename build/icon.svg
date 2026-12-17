@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FCFBF7"/>
+      <stop offset="100%" stop-color="#ECE6DA"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed 满幅宣纸底：交给 macOS 系统原生裁切圆角，彻底消除外圈白边套娃 -->
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#bg)"/>
+
+  <g fill="none" stroke="#1E3A5F" stroke-width="46" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="230" y1="512" x2="778" y2="512"/>
+    <path d="M 468 512 C 542 512, 540 272, 626 272 L 778 272"/>
+    <path d="M 468 512 C 542 512, 540 752, 626 752 L 778 752"/>
+  </g>
+  <circle cx="230" cy="512" r="70" fill="#C83E37"/>
+  <circle cx="778" cy="272" r="58" fill="#1E3A5F"/>
+  <circle cx="778" cy="512" r="58" fill="#1E3A5F"/>
+  <circle cx="778" cy="752" r="58" fill="#1E3A5F"/>
+</svg>
