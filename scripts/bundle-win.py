@@ -4,6 +4,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Windows 控制台/管道默认 cp1252，打印 ✓ 或中文会抛 UnicodeEncodeError，统一改成 UTF-8
+for _name in ("stdout", "stderr"):
+    _reconfigure = getattr(getattr(sys, _name, None), "reconfigure", None)
+    if _reconfigure is not None:
+        try:
+            _reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
 if not sys.platform.startswith("win") or sys.version_info[:2] != (3, 13) or sys.prefix == sys.base_prefix:
     raise SystemExit("请用 backend\\.venv\\Scripts\\python.exe (Python 3.13) 构建 Windows 软件包")
 
