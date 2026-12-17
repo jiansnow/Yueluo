@@ -10,6 +10,7 @@ M2：页几何、整页栅格化（降级兜底）、框选区域裁图、一键
 """
 from __future__ import annotations
 
+import atexit
 import hashlib
 import io
 import threading
@@ -72,7 +73,13 @@ def probe_pdf(path: Path, password: str | None = None) -> dict:
         reader = PdfReader(str(path))
     except Exception as exc:  # 损坏或非 PDF
         return {"status": "error", "message": f"无法解析 PDF：{exc}"}
+    try:
+        return _probe_reader(reader, password)
+    finally:
+        close_reader(reader)
 
+
+def _probe_reader(reader: PdfReader, password: str | None) -> dict:
     encrypted = bool(reader.is_encrypted)
     if encrypted:
         if not password:
@@ -147,6 +154,21 @@ def open_document(path: Path, password: str | None = None):
         return doc
 
 
+def close_reader(reader: PdfReader) -> None:
+    """释放 pypdf 持有的文件句柄。
+
+    pypdf 的 `PdfReader(path)` 会自己打开文件并挂在 `reader.stream` 上；
+    macOS 上文件被占用也能删，Windows 上则抛 WinError 32，
+    所以这里显式关掉，不要等 GC（reader 与 pages 之间有循环引用，回收得更晚）。
+    """
+    stream = getattr(reader, "stream", None)
+    if stream is not None:
+        try:
+            stream.close()
+        except Exception:
+            pass
+
+
 def close_cache() -> None:
     with _LOCK:
         for doc in _CACHE.values():
@@ -156,6 +178,9 @@ def close_cache() -> None:
                 pass
         _CACHE.clear()
         _CACHE_ORDER.clear()
+
+
+atexit.register(close_cache)
 
 
 def page_geometries(path: Path, password: str | None = None) -> list[dict]:
@@ -327,7 +352,10 @@ def normalize_a4(
         if not reader.decrypt(password):
             raise ValueError("PDF 密码不正确")
 
-    writer = PdfWriter(clone_from=reader)
+    try:
+        writer = PdfWriter(clone_from=reader)
+    finally:
+        close_reader(reader)
     page_count = len(writer.pages)
     transforms: dict[int, dict] = {}
 

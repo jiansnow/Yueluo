@@ -7,7 +7,7 @@ from unittest.mock import patch
 root = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(root / "backend"), str(root / "scripts")]
 from make_sample_pdfs import _build_pdf
-from services import bridge_service, ocr_index_service, vision_inprocess
+from services import bridge_service, ocr_index_service, pdf_service, vision_inprocess
 from main import capabilities, health
 
 
@@ -46,6 +46,7 @@ class ReaderTests(unittest.TestCase):
                     case_service.remove_case(case["id"], str(folder), "trash")
             self.assertEqual(case_service.resolve_case(case["id"])[0], folder)
             self.assertTrue(folder.exists())
+            pdf_service.close_cache()
 
     def test_identity(self):
         self.assertEqual(health()["version"], "1.0.0")
@@ -63,6 +64,7 @@ class ReaderTests(unittest.TestCase):
                 self.assertEqual([r["page"] for r in rows], [1,3])
                 self.assertEqual(rows[1]["lines"][0]["t"], "摘录")
                 self.assertGreater(rows[1]["h"], 0)
+            pdf_service.close_cache()
 
     def test_round_trip(self):
         import config
@@ -93,3 +95,4 @@ class ReaderTests(unittest.TestCase):
             doc = case_service.list_documents(second["case_id"])[0]
             self.assertEqual(ocr_index_service.index_document(restored, doc)["indexed"], 1)
             self.assertIn("Yueluo", str(ocr_index_service.search_case(second["case_id"], "Yueluo")))
+            pdf_service.close_cache()

@@ -179,6 +179,9 @@ def remove_case(case_id: str, expected_dir: str, mode: str) -> None:
             from services import job_service
             if job_service.active():
                 raise CaseError("文档任务仍在运行，请在任务结束后删除文件", 409)
+            # Windows 上空着的文件句柄会让整目录移不进回收站，先把渲染缓存里的 PDF 关掉
+            from services import pdf_service
+            pdf_service.close_cache()
             work = repo.work_dir(folder)
             junction = getattr(Path, "is_junction", lambda p: False)
             if (junction(folder) or junction(work) or folder.is_symlink() or work.is_symlink() or repo.db_path(folder).is_symlink()

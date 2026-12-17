@@ -9,13 +9,16 @@ sys.path[:0] = [str(ROOT / "backend"), str(ROOT / "scripts")]
 import config
 from db import repository as repo
 from make_sample_pdfs import _build_pdf
-from services import anchor_service as anchors, case_service as cases, card_service as cards, ocr_service
+from services import anchor_service as anchors, case_service as cases, card_service as cards, ocr_service, pdf_service
 
 
 class ReviewToolsTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
+        # addCleanup 后注册的先执行：temp.cleanup 先登记、close_cache 后登记，
+        # 退出顺序是 …→ conn.close → close_cache → temp.cleanup（Windows 上先放句柄才能删目录）
         self.addCleanup(temp.cleanup)
+        self.addCleanup(pdf_service.close_cache)
         self.addCleanup(setattr, config, "DATA_ROOT", config.DATA_ROOT)
         config.DATA_ROOT = Path(temp.name)
         case = cases.create_case("层级与摘录测试")
