@@ -8,6 +8,8 @@
 
 V1.0.0 · Apple 芯片 Mac · Windows x64 · 简体中文 · Apache-2.0
 
+<p align="center"><img src="./docs/assets/yueluo-workspace.png" width="100%" alt="阅络主界面：左侧思维导图，右侧原文；带来源标记的卡片对应原文中的选框"></p>
+
 ## 可以怎么读
 
 | 使用场景 | 推荐的第一层分支 | 回看原文时能做什么 |
